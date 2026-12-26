@@ -1,0 +1,148 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/api/admetlab/run",
+      "regex": "^/api/admetlab/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admetlab/run(?:/)?$"
+    },
+    {
+      "page": "/api/biotransformer/run",
+      "regex": "^/api/biotransformer/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/biotransformer/run(?:/)?$"
+    },
+    {
+      "page": "/api/disease-targets/run",
+      "regex": "^/api/disease\\-targets/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/disease\\-targets/run(?:/)?$"
+    },
+    {
+      "page": "/api/export/xlsx",
+      "regex": "^/api/export/xlsx(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/export/xlsx(?:/)?$"
+    },
+    {
+      "page": "/api/import/xlsx",
+      "regex": "^/api/import/xlsx(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/import/xlsx(?:/)?$"
+    },
+    {
+      "page": "/api/pathway/run",
+      "regex": "^/api/pathway/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/pathway/run(?:/)?$"
+    },
+    {
+      "page": "/api/stp/run",
+      "regex": "^/api/stp/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stp/run(?:/)?$"
+    },
+    {
+      "page": "/api/string/run",
+      "regex": "^/api/string/run(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/string/run(?:/)?$"
+    },
+    {
+      "page": "/api/tcmsp/connect",
+      "regex": "^/api/tcmsp/connect(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tcmsp/connect(?:/)?$"
+    },
+    {
+      "page": "/api/tcmsp/crawl",
+      "regex": "^/api/tcmsp/crawl(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tcmsp/crawl(?:/)?$"
+    },
+    {
+      "page": "/api/tcmsp/session",
+      "regex": "^/api/tcmsp/session(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tcmsp/session(?:/)?$"
+    },
+    {
+      "page": "/api/tcmsp/test",
+      "regex": "^/api/tcmsp/test(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/tcmsp/test(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": true,
+    "dynamicRSCPrerender": true
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  },
+  "ppr": {
+    "chain": {
+      "headers": {
+        "next-resume": "1"
+      }
+    }
+  }
+}

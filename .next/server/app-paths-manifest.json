@@ -1,0 +1,18 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/admetlab/run/route": "app/api/admetlab/run/route.js",
+  "/api/biotransformer/run/route": "app/api/biotransformer/run/route.js",
+  "/api/disease-targets/run/route": "app/api/disease-targets/run/route.js",
+  "/api/export/xlsx/route": "app/api/export/xlsx/route.js",
+  "/api/import/xlsx/route": "app/api/import/xlsx/route.js",
+  "/api/pathway/run/route": "app/api/pathway/run/route.js",
+  "/api/stp/run/route": "app/api/stp/run/route.js",
+  "/api/string/run/route": "app/api/string/run/route.js",
+  "/api/tcmsp/connect/route": "app/api/tcmsp/connect/route.js",
+  "/api/tcmsp/crawl/route": "app/api/tcmsp/crawl/route.js",
+  "/api/tcmsp/session/route": "app/api/tcmsp/session/route.js",
+  "/api/tcmsp/test/route": "app/api/tcmsp/test/route.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/page": "app/page.js"
+}

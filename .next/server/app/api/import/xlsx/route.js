@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/import/xlsx/route.js")
+R.c("server/chunks/[externals]__1k6vhkexj9hkg._.js")
+R.c("server/chunks/src_lib_integrations_string-db_ts_1vsony0-ava86._.js")
+R.c("server/chunks/src_lib_integrations_string-enrichment_ts_1jpbfbmhn14-m._.js")
+R.c("server/chunks/[root-of-the-server]__0_1r9dcz6349w._.js")
+R.c("server/chunks/src_lib_integrations_swisstargetprediction_ts_0jsm6a_sq_qaw._.js")
+R.c("server/chunks/_1uu9arcr-fyw4._.js")
+R.c("server/chunks/src_lib_integrations_admetlab_ts_18y3l--f3wclr._.js")
+R.c("server/chunks/_next-internal_server_app_api_import_xlsx_route_actions_mjs_0kii-x9-sxibb._.js")
+R.m(49039)
+module.exports=R.m(49039).exports

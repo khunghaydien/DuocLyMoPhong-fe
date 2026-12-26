@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/admetlab/run": {
+      "maxDuration": 300
+    },
+    "/api/biotransformer/run": {
+      "maxDuration": 300
+    },
+    "/api/disease-targets/run": {
+      "maxDuration": 300
+    },
+    "/api/import/xlsx": {
+      "maxDuration": 60
+    },
+    "/api/pathway/run": {
+      "maxDuration": 300
+    },
+    "/api/stp/run": {
+      "maxDuration": 300
+    },
+    "/api/string/run": {
+      "maxDuration": 300
+    }
+  }
+}

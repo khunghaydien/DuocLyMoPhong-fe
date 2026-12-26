@@ -1,0 +1,18 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/admetlab/run/route": "/api/admetlab/run",
+  "/api/biotransformer/run/route": "/api/biotransformer/run",
+  "/api/disease-targets/run/route": "/api/disease-targets/run",
+  "/api/export/xlsx/route": "/api/export/xlsx",
+  "/api/import/xlsx/route": "/api/import/xlsx",
+  "/api/pathway/run/route": "/api/pathway/run",
+  "/api/stp/run/route": "/api/stp/run",
+  "/api/string/run/route": "/api/string/run",
+  "/api/tcmsp/connect/route": "/api/tcmsp/connect",
+  "/api/tcmsp/crawl/route": "/api/tcmsp/crawl",
+  "/api/tcmsp/session/route": "/api/tcmsp/session",
+  "/api/tcmsp/test/route": "/api/tcmsp/test",
+  "/favicon.ico/route": "/favicon.ico",
+  "/page": "/"
+}
