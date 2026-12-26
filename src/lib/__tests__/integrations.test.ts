@@ -654,6 +654,77 @@ test("TCMSP 9.0.1 adapter calls expected endpoints for auth, search, and ingredi
   }
 });
 
+test("TCMSP authenticate prefers username/password over a leftover access token", async () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "spki", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  });
+
+  const calls: string[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const headers = (init?.headers || {}) as Record<string, string>;
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    calls.push(url);
+
+    if (url.endsWith(TCMSP_NEW_ENDPOINTS.ums.publicKey)) {
+      return Response.json({ ok: true, public_key: publicKey, key_id: "key-1" });
+    }
+    if (url.endsWith(TCMSP_NEW_ENDPOINTS.ums.loginPassword)) {
+      const decrypted = crypto
+        .privateDecrypt(
+          {
+            key: privateKey,
+            padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+            oaepHash: "sha256",
+          },
+          Buffer.from(String(body.password), "base64")
+        )
+        .toString("utf8");
+      assert.equal(body.username, "HerbalResearch2026");
+      assert.equal(decrypted, "Panh1984");
+      return Response.json({
+        access_token: "fresh-credentials-token",
+        refresh_token: "refresh-xyz",
+      });
+    }
+    if (url.endsWith(TCMSP_NEW_ENDPOINTS.ums.refreshRoles)) {
+      return Response.json({ ok: true });
+    }
+    if (url.endsWith(TCMSP_NEW_ENDPOINTS.ums.usersMe)) {
+      assert.equal(headers.Authorization, "Bearer fresh-credentials-token");
+      return Response.json({
+        id: 7,
+        username: "HerbalResearch2026",
+        display_name: "Herbal Research",
+      });
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    const session = await authenticate({
+      baseUrl: "https://next.tcmsp-e.com",
+      username: "HerbalResearch2026",
+      password: "Panh1984",
+      accessToken: "expired-or-stale-token",
+    });
+
+    assert.equal(session.authMode, "credentials");
+    assert.equal(session.accessToken, "fresh-credentials-token");
+    assert.equal(session.user?.username, "HerbalResearch2026");
+    assert.equal(
+      calls.some((url) => url.endsWith(TCMSP_NEW_ENDPOINTS.ums.loginPassword)),
+      true
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("herb molecules are loaded by herb_en_name and MOL ids resolve to /molecules/{id}", async () => {
   const calls: Array<{ url: string; method: string; body?: unknown }> = [];
   const originalFetch = globalThis.fetch;

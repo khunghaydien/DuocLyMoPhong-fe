@@ -286,21 +286,6 @@ async function authenticate(config) {
     const { baseUrl } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$tcmsp$2d$new$2f$endpoints$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["resolveTcmspNewBaseUrl"])(config.baseUrl);
     const deviceId = config.deviceId?.trim() || (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$tcmsp$2d$new$2f$crypto$2e$ts__$5b$app$2d$route$5d$__$28$ecmascript$29$__["generateDeviceId"])();
     const rawToken = config.accessToken?.replace(/^Bearer\s+/i, "").trim();
-    if (rawToken) {
-        const session = {
-            baseUrl,
-            authMode: "token",
-            accessToken: rawToken,
-            refreshToken: config.refreshToken?.trim() || undefined,
-            sessionCookies: config.sessionCookies?.trim() || undefined,
-            deviceId,
-            authenticatedAt: new Date().toISOString()
-        };
-        const profileResult = await fetchUserProfile(session);
-        session.user = profileResult.user;
-        session.sessionCookies = profileResult.cookies;
-        return session;
-    }
     const username = config.username?.trim();
     const password = config.password;
     if (username && password) {
@@ -364,6 +349,21 @@ async function authenticate(config) {
         }
         return session;
     }
+    if (rawToken) {
+        const session = {
+            baseUrl,
+            authMode: "token",
+            accessToken: rawToken,
+            refreshToken: config.refreshToken?.trim() || undefined,
+            sessionCookies: config.sessionCookies?.trim() || undefined,
+            deviceId,
+            authenticatedAt: new Date().toISOString()
+        };
+        const profileResult = await fetchUserProfile(session);
+        session.user = profileResult.user;
+        session.sessionCookies = profileResult.cookies;
+        return session;
+    }
     return {
         baseUrl,
         authMode: "none",
@@ -399,7 +399,7 @@ async function testConnection(input) {
                 requiresAuth: apiErr.code === "AUTH_REQUIRED",
                 requiresSubscription: apiErr.code === "PERMISSION_DENIED",
                 baseUrl,
-                authMode: input.accessToken ? "token" : input.username ? "credentials" : "none",
+                authMode: input.username && input.password ? "credentials" : input.accessToken ? "token" : "none",
                 statusCode: apiErr.statusCode,
                 message: apiErr.message,
                 user: null,

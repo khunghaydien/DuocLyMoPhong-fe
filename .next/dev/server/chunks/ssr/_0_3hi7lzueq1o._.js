@@ -37,12 +37,13 @@ function formatMetric(value, digits = 2) {
     if ((0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$string$2d$db$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["collectUniqueUniprotIdsFromRecord"])(row).length === 0) return true;
     return Boolean(row.stringMapping && row.diseaseTargets && row.pathwayAnalysis);
 }
-/** Default TCMSP Bearer JWT for local use (expires; paste a fresh token when needed). */ const DEFAULT_TCMSP_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0Y21zcC11bXMiLCJzdWIiOiI1YTFkYjMyNC0yMzVhLTQwM2UtODNlMC0yYjQ4MjQ0ZDgyMTEiLCJ1aWQiOiI2Yjk3MzhhNy0zYWRhLTRlNzAtOTI2MS0xNTNmODAyY2RiZmMiLCJqdGkiOiJhYWQyODdlZWYzZDEyZjBlOGVkZjMwZWE1YzAwODQ1NCIsImlhdCI6MTc5NzA2MzgxMywiZXhwIjoxNzk3NjY4NjEzLCJyb2xlcyI6WyJ0Y21zcC11c2VyIl0sImNsaWVudF90eXBlIjoid2ViLWZyb250ZW5kIn0.2AvXyHy5nKeCFFkK6HItfTSydYRuOR9nWbiDDa0ZVxI";
+/** Default TCMSP username/password for local use. */ const DEFAULT_TCMSP_USERNAME = "HerbalResearch2026";
+const DEFAULT_TCMSP_PASSWORD = "Panh1984";
 function TcmspCrawlerApp() {
     const [baseUrl, setBaseUrl] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("https://next.tcmsp-e.com");
-    const [username, setUsername] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
-    const [password, setPassword] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
-    const [accessToken, setAccessToken] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(DEFAULT_TCMSP_ACCESS_TOKEN);
+    const [username, setUsername] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(DEFAULT_TCMSP_USERNAME);
+    const [password, setPassword] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(DEFAULT_TCMSP_PASSWORD);
+    const [accessToken, setAccessToken] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
     const [session, setSession] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({
         hasSession: false,
         authenticated: false,
@@ -133,7 +134,8 @@ function TcmspCrawlerApp() {
                     baseUrl,
                     username: username.trim() || undefined,
                     password: password || undefined,
-                    accessToken: accessToken.trim() || undefined
+                    // Prefer username/password when both are filled.
+                    accessToken: username.trim() && password ? undefined : accessToken.trim() || undefined
                 })
             });
             const data = await response.json();
@@ -147,9 +149,10 @@ function TcmspCrawlerApp() {
             if (data.testResult) {
                 setTestResult(data.testResult);
             }
-            // Clear password; restore default JWT for the next reconnect.
-            setPassword("");
-            setAccessToken(DEFAULT_TCMSP_ACCESS_TOKEN);
+            // Restore default credentials for the next reconnect.
+            setUsername(DEFAULT_TCMSP_USERNAME);
+            setPassword(DEFAULT_TCMSP_PASSWORD);
+            setAccessToken("");
         } catch  {
             setAuthError("Network error while connecting to server.");
         } finally{
@@ -169,7 +172,7 @@ function TcmspCrawlerApp() {
                     baseUrl,
                     username: username.trim() || undefined,
                     password: password || undefined,
-                    accessToken: accessToken.trim() || undefined,
+                    accessToken: username.trim() && password ? undefined : accessToken.trim() || undefined,
                     useStoredSession: true
                 })
             });
@@ -1607,12 +1610,12 @@ function TcmspCrawlerApp() {
                     children: infoToast
                 }, void 0, false, {
                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                    lineNumber: 2130,
+                    lineNumber: 2138,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                lineNumber: 2129,
+                lineNumber: 2137,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("header", {
@@ -1626,12 +1629,12 @@ function TcmspCrawlerApp() {
                                 children: "Herbal Analyse"
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2138,
+                                lineNumber: 2146,
                                 columnNumber: 13
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                            lineNumber: 2137,
+                            lineNumber: 2145,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1639,18 +1642,18 @@ function TcmspCrawlerApp() {
                             children: connectionBadge.text
                         }, void 0, false, {
                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                            lineNumber: 2142,
+                            lineNumber: 2150,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                    lineNumber: 2136,
+                    lineNumber: 2144,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                lineNumber: 2135,
+                lineNumber: 2143,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -1667,7 +1670,7 @@ function TcmspCrawlerApp() {
                                         children: "TCMSP 9.0.1 Login"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2160,
+                                        lineNumber: 2168,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1675,13 +1678,13 @@ function TcmspCrawlerApp() {
                                         children: "Credentials & tokens are encrypted in a server-only HttpOnly cookie."
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2161,
+                                        lineNumber: 2169,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2159,
+                                lineNumber: 2167,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1695,7 +1698,7 @@ function TcmspCrawlerApp() {
                                                 children: "TCMSP Base URL"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2169,
+                                                lineNumber: 2177,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1706,7 +1709,7 @@ function TcmspCrawlerApp() {
                                                 className: "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2172,
+                                                lineNumber: 2180,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1717,7 +1720,7 @@ function TcmspCrawlerApp() {
                                                         children: "www.tcmsp-e.com"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2180,
+                                                        lineNumber: 2188,
                                                         columnNumber: 26
                                                     }, this),
                                                     " routes to",
@@ -1726,7 +1729,7 @@ function TcmspCrawlerApp() {
                                                         children: "https://next.tcmsp-e.com"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2181,
+                                                        lineNumber: 2189,
                                                         columnNumber: 19
                                                     }, this),
                                                     ". Legacy",
@@ -1735,20 +1738,20 @@ function TcmspCrawlerApp() {
                                                         children: "old.tcmsp-e.com"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2182,
+                                                        lineNumber: 2190,
                                                         columnNumber: 19
                                                     }, this),
                                                     " is blocked."
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2179,
+                                                lineNumber: 2187,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2168,
+                                        lineNumber: 2176,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1758,10 +1761,10 @@ function TcmspCrawlerApp() {
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                                         className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-                                                        children: "Username (if required)"
+                                                        children: "Username"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2188,
+                                                        lineNumber: 2196,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1773,23 +1776,23 @@ function TcmspCrawlerApp() {
                                                         className: "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2191,
+                                                        lineNumber: 2199,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2187,
+                                                lineNumber: 2195,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                 children: [
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                                                         className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
-                                                        children: "Password (if required)"
+                                                        children: "Password"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2201,
+                                                        lineNumber: 2209,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1801,19 +1804,19 @@ function TcmspCrawlerApp() {
                                                         className: "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2204,
+                                                        lineNumber: 2212,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2200,
+                                                lineNumber: 2208,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2186,
+                                        lineNumber: 2194,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1823,7 +1826,7 @@ function TcmspCrawlerApp() {
                                                 children: "Access Token (optional Bearer JWT)"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2216,
+                                                lineNumber: 2224,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1835,13 +1838,13 @@ function TcmspCrawlerApp() {
                                                 className: "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2219,
+                                                lineNumber: 2227,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2215,
+                                        lineNumber: 2223,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1855,7 +1858,7 @@ function TcmspCrawlerApp() {
                                                 children: "Test Connection"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2230,
+                                                lineNumber: 2238,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1865,19 +1868,19 @@ function TcmspCrawlerApp() {
                                                 children: "Login / Connect"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2238,
+                                                lineNumber: 2246,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2229,
+                                        lineNumber: 2237,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2167,
+                                lineNumber: 2175,
                                 columnNumber: 13
                             }, this),
                             authError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1885,7 +1888,7 @@ function TcmspCrawlerApp() {
                                 children: authError
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2249,
+                                lineNumber: 2257,
                                 columnNumber: 15
                             }, this),
                             testResult && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1896,7 +1899,7 @@ function TcmspCrawlerApp() {
                                         children: testResult.message
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2256,
+                                        lineNumber: 2264,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1909,7 +1912,7 @@ function TcmspCrawlerApp() {
                                                         children: "/api/tcmsp-ums/users/me"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2262,
+                                                        lineNumber: 2270,
                                                         columnNumber: 25
                                                     }, this),
                                                     ":",
@@ -1918,7 +1921,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2261,
+                                                lineNumber: 2269,
                                                 columnNumber: 21
                                             }, this),
                                             testResult.checkedEndpoints.herbEndpoint && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1928,7 +1931,7 @@ function TcmspCrawlerApp() {
                                                         children: "/api/v1/tcmsp/herbs/herb_list"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2270,
+                                                        lineNumber: 2278,
                                                         columnNumber: 25
                                                     }, this),
                                                     ":",
@@ -1937,25 +1940,25 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2269,
+                                                lineNumber: 2277,
                                                 columnNumber: 21
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2259,
+                                        lineNumber: 2267,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2255,
+                                lineNumber: 2263,
                                 columnNumber: 15
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                        lineNumber: 2158,
+                        lineNumber: 2166,
                         columnNumber: 11
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
                         className: "grid grid-cols-1 gap-6 lg:grid-cols-12",
@@ -1983,7 +1986,7 @@ function TcmspCrawlerApp() {
                                                     className: "w-full flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2286,
+                                                    lineNumber: 2294,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -2002,7 +2005,7 @@ function TcmspCrawlerApp() {
                                                     className: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 sm:w-36"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2299,
+                                                    lineNumber: 2307,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2015,7 +2018,7 @@ function TcmspCrawlerApp() {
                                                     children: "English Search"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2312,
+                                                    lineNumber: 2320,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2028,7 +2031,7 @@ function TcmspCrawlerApp() {
                                                     children: "Chinese Search"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2320,
+                                                    lineNumber: 2328,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -2042,7 +2045,7 @@ function TcmspCrawlerApp() {
                                                     }
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2328,
+                                                    lineNumber: 2336,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2054,13 +2057,13 @@ function TcmspCrawlerApp() {
                                                     children: "Import Excel"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2338,
+                                                    lineNumber: 2346,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2285,
+                                            lineNumber: 2293,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2075,7 +2078,7 @@ function TcmspCrawlerApp() {
                                                     children: "TCMSP 9.0.1"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2354,
+                                                    lineNumber: 2362,
                                                     columnNumber: 17
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2087,13 +2090,13 @@ function TcmspCrawlerApp() {
                                                     children: "PubChem PUG REST"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2367,
+                                                    lineNumber: 2375,
                                                     columnNumber: 17
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2353,
+                                            lineNumber: 2361,
                                             columnNumber: 15
                                         }, this),
                                         crawlError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2101,13 +2104,13 @@ function TcmspCrawlerApp() {
                                             children: crawlError
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2383,
+                                            lineNumber: 2391,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 2284,
+                                    lineNumber: 2292,
                                     columnNumber: 13
                                 }, this),
                                 candidateHerbs.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2122,7 +2125,7 @@ function TcmspCrawlerApp() {
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2392,
+                                            lineNumber: 2400,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2148,35 +2151,35 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2416,
+                                                            lineNumber: 2424,
                                                             columnNumber: 25
                                                         }, this) : null
                                                     ]
                                                 }, `${h.herbId || h.herbEnName || h.herbName}-${idx}`, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2398,
+                                                    lineNumber: 2406,
                                                     columnNumber: 21
                                                 }, this))
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2396,
+                                            lineNumber: 2404,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 2391,
+                                    lineNumber: 2399,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                            lineNumber: 2283,
+                            lineNumber: 2291,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                        lineNumber: 2281,
+                        lineNumber: 2289,
                         columnNumber: 9
                     }, this),
                     session.authenticated && crawlResult && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
@@ -2197,13 +2200,13 @@ function TcmspCrawlerApp() {
                                                         children: crawlResult.herb.herbName
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2434,
+                                                        lineNumber: 2442,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2432,
+                                                lineNumber: 2440,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2214,7 +2217,7 @@ function TcmspCrawlerApp() {
                                                         children: crawlResult.herb.herbId
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2439,
+                                                        lineNumber: 2447,
                                                         columnNumber: 28
                                                     }, this),
                                                     crawlResult.herb.latinName ? ` · Latin: ${crawlResult.herb.latinName}` : "",
@@ -2222,13 +2225,13 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2438,
+                                                lineNumber: 2446,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2431,
+                                        lineNumber: 2439,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2243,7 +2246,7 @@ function TcmspCrawlerApp() {
                                                 children: pipelineLoading ? "Tổng…" : `Tổng (${pipelineCandidates.length - pipelinePending.length}/${pipelineCandidates.length})`
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2450,
+                                                lineNumber: 2458,
                                                 columnNumber: 17
                                             }, this),
                                             pipelineLoading ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2254,7 +2257,7 @@ function TcmspCrawlerApp() {
                                                 children: "Dừng"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2466,
+                                                lineNumber: 2474,
                                                 columnNumber: 19
                                             }, this) : null,
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2271,7 +2274,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2475,
+                                                lineNumber: 2483,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2288,7 +2291,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2489,
+                                                lineNumber: 2497,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2305,7 +2308,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2499,
+                                                lineNumber: 2507,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2323,7 +2326,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2509,
+                                                lineNumber: 2517,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2341,7 +2344,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2520,
+                                                lineNumber: 2528,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2359,7 +2362,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2531,
+                                                lineNumber: 2539,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2374,19 +2377,19 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2542,
+                                                lineNumber: 2550,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2449,
+                                        lineNumber: 2457,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2430,
+                                lineNumber: 2438,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2400,7 +2403,7 @@ function TcmspCrawlerApp() {
                                                 children: "Total Ingredients"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2556,
+                                                lineNumber: 2564,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2408,13 +2411,13 @@ function TcmspCrawlerApp() {
                                                 children: crawlResult.stats.totalIngredients
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2557,
+                                                lineNumber: 2565,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2555,
+                                        lineNumber: 2563,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2431,7 +2434,7 @@ function TcmspCrawlerApp() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2562,
+                                                lineNumber: 2570,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2439,32 +2442,7 @@ function TcmspCrawlerApp() {
                                                 children: admePassedRecords.length
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2565,
-                                                columnNumber: 17
-                                            }, this)
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2561,
-                                        columnNumber: 15
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                        className: "rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950",
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "text-[11px] text-slate-500",
-                                                children: "PubChem Matched"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2570,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                className: "mt-1 text-xl font-semibold text-emerald-600",
-                                                children: crawlResult.stats.pubchemMatched
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2571,
+                                                lineNumber: 2573,
                                                 columnNumber: 17
                                             }, this)
                                         ]
@@ -2478,10 +2456,35 @@ function TcmspCrawlerApp() {
                                         children: [
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                 className: "text-[11px] text-slate-500",
+                                                children: "PubChem Matched"
+                                            }, void 0, false, {
+                                                fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                lineNumber: 2578,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "mt-1 text-xl font-semibold text-emerald-600",
+                                                children: crawlResult.stats.pubchemMatched
+                                            }, void 0, false, {
+                                                fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                lineNumber: 2579,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                        lineNumber: 2577,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "text-[11px] text-slate-500",
                                                 children: "With SMILES"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2576,
+                                                lineNumber: 2584,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2489,13 +2492,13 @@ function TcmspCrawlerApp() {
                                                 children: crawlResult.stats.withSmiles
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2577,
+                                                lineNumber: 2585,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2575,
+                                        lineNumber: 2583,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2506,7 +2509,7 @@ function TcmspCrawlerApp() {
                                                 children: "Ambiguous CIDs"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2582,
+                                                lineNumber: 2590,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2514,13 +2517,13 @@ function TcmspCrawlerApp() {
                                                 children: crawlResult.stats.ambiguousMatches
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2583,
+                                                lineNumber: 2591,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2581,
+                                        lineNumber: 2589,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2531,7 +2534,7 @@ function TcmspCrawlerApp() {
                                                 children: "Not Found"
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2588,
+                                                lineNumber: 2596,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2539,19 +2542,19 @@ function TcmspCrawlerApp() {
                                                 children: crawlResult.stats.notFound
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2589,
+                                                lineNumber: 2597,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2587,
+                                        lineNumber: 2595,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2554,
+                                lineNumber: 2562,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2565,7 +2568,7 @@ function TcmspCrawlerApp() {
                                         className: "min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
                                     }, void 0, false, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2597,
+                                        lineNumber: 2605,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2584,12 +2587,12 @@ function TcmspCrawlerApp() {
                                                     d: "M3 4a1 1 0 0 1 1-1h12a1 1 0 0 1 .8 1.6l-4.3 5.73V15a1 1 0 0 1-.4.8l-3 2A1 1 0 0 1 8 17v-5.67L3.2 4.6A1 1 0 0 1 3 4Z"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2625,
+                                                    lineNumber: 2633,
                                                     columnNumber: 19
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2619,
+                                                lineNumber: 2627,
                                                 columnNumber: 17
                                             }, this),
                                             "FILTER (OB≥",
@@ -2600,13 +2603,13 @@ function TcmspCrawlerApp() {
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                        lineNumber: 2604,
+                                        lineNumber: 2612,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2596,
+                                lineNumber: 2604,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2623,7 +2626,7 @@ function TcmspCrawlerApp() {
                                                         children: "Molecule ID / MOL_ID"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2636,
+                                                        lineNumber: 2644,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2631,7 +2634,7 @@ function TcmspCrawlerApp() {
                                                         children: "Molecule Name & Synonyms"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2637,
+                                                        lineNumber: 2645,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2639,7 +2642,7 @@ function TcmspCrawlerApp() {
                                                         children: "OB (%)"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2638,
+                                                        lineNumber: 2646,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2647,7 +2650,7 @@ function TcmspCrawlerApp() {
                                                         children: "DL"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2639,
+                                                        lineNumber: 2647,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2655,7 +2658,7 @@ function TcmspCrawlerApp() {
                                                         children: "MW"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2640,
+                                                        lineNumber: 2648,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2663,7 +2666,7 @@ function TcmspCrawlerApp() {
                                                         children: "PubChem CID"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2641,
+                                                        lineNumber: 2649,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2671,7 +2674,7 @@ function TcmspCrawlerApp() {
                                                         children: "SMILES"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2642,
+                                                        lineNumber: 2650,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2679,7 +2682,7 @@ function TcmspCrawlerApp() {
                                                         children: "InChIKey"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2643,
+                                                        lineNumber: 2651,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -2687,18 +2690,18 @@ function TcmspCrawlerApp() {
                                                         children: "Action"
                                                     }, void 0, false, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 2644,
+                                                        lineNumber: 2652,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2635,
+                                                lineNumber: 2643,
                                                 columnNumber: 19
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2634,
+                                            lineNumber: 2642,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -2710,12 +2713,12 @@ function TcmspCrawlerApp() {
                                                     children: "No ingredient records match the current filters."
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2650,
+                                                    lineNumber: 2658,
                                                     columnNumber: 23
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                lineNumber: 2649,
+                                                lineNumber: 2657,
                                                 columnNumber: 21
                                             }, this) : filteredRecords.map((row, idx)=>{
                                                 const { tcmsp, pubchem, metabolism, admet, swissTarget, stringMapping, diseaseTargets, pathwayAnalysis } = row;
@@ -2751,7 +2754,7 @@ function TcmspCrawlerApp() {
                                                                     children: tcmsp.molId || tcmsp.moleculeId || "—"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 2715,
+                                                                    lineNumber: 2723,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 tcmsp.molId && tcmsp.moleculeId && tcmsp.molId !== tcmsp.moleculeId && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2762,13 +2765,13 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 2721,
+                                                                    lineNumber: 2729,
                                                                     columnNumber: 33
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2714,
+                                                            lineNumber: 2722,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2779,7 +2782,7 @@ function TcmspCrawlerApp() {
                                                                     children: tcmsp.moleculeName
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 2727,
+                                                                    lineNumber: 2735,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 tcmsp.synonyms.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2788,13 +2791,13 @@ function TcmspCrawlerApp() {
                                                                     children: tcmsp.synonyms.slice(0, 3).join(" | ")
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 2731,
+                                                                    lineNumber: 2739,
                                                                     columnNumber: 31
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2726,
+                                                            lineNumber: 2734,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2802,7 +2805,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(tcmsp.ob)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2739,
+                                                            lineNumber: 2747,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2810,7 +2813,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(tcmsp.dl)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2742,
+                                                            lineNumber: 2750,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2818,7 +2821,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(tcmsp.mw)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2745,
+                                                            lineNumber: 2753,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2832,12 +2835,12 @@ function TcmspCrawlerApp() {
                                                                 children: pubchem.cid
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 2750,
+                                                                lineNumber: 2758,
                                                                 columnNumber: 31
                                                             }, this) : "—"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2748,
+                                                            lineNumber: 2756,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2845,7 +2848,7 @@ function TcmspCrawlerApp() {
                                                             children: displaySmiles || "—"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2763,
+                                                            lineNumber: 2771,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2853,7 +2856,7 @@ function TcmspCrawlerApp() {
                                                             children: displayInchiKey || "—"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2766,
+                                                            lineNumber: 2774,
                                                             columnNumber: 27
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -2873,7 +2876,7 @@ function TcmspCrawlerApp() {
                                                                         children: pipelineDone ? "Tổng ✓" : "Tổng"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2780,
+                                                                        lineNumber: 2788,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     admeOk ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2888,7 +2891,7 @@ function TcmspCrawlerApp() {
                                                                         children: actionLabel
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2798,
+                                                                        lineNumber: 2806,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     smilesOk ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2903,7 +2906,7 @@ function TcmspCrawlerApp() {
                                                                         children: admet ? "ADMET ✓" : "ADMET"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2820,
+                                                                        lineNumber: 2828,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     smilesOk ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2918,7 +2921,7 @@ function TcmspCrawlerApp() {
                                                                         children: swissTarget ? "STP ✓" : "STP"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2838,
+                                                                        lineNumber: 2846,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     uniprotCount > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2933,7 +2936,7 @@ function TcmspCrawlerApp() {
                                                                         children: stringMapping ? "STRING ✓" : "STRING"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2856,
+                                                                        lineNumber: 2864,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     uniprotCount > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2948,7 +2951,7 @@ function TcmspCrawlerApp() {
                                                                         children: diseaseTargets ? "Disease ✓" : "Disease"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2874,
+                                                                        lineNumber: 2882,
                                                                         columnNumber: 33
                                                                     }, this) : null,
                                                                     (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pathway$2d$analysis$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["canRunPathwayAnalysis"])(row) ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2963,47 +2966,47 @@ function TcmspCrawlerApp() {
                                                                         children: pathwayAnalysis ? "Pharm ✓" : "Pharm"
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 2892,
+                                                                        lineNumber: 2900,
                                                                         columnNumber: 33
                                                                     }, this) : null
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 2774,
+                                                                lineNumber: 2782,
                                                                 columnNumber: 29
                                                             }, this)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2769,
+                                                            lineNumber: 2777,
                                                             columnNumber: 27
                                                         }, this)
                                                     ]
                                                 }, `${tcmsp.moleculeId}-${idx}`, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2709,
+                                                    lineNumber: 2717,
                                                     columnNumber: 25
                                                 }, this);
                                             })
                                         }, void 0, false, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2647,
+                                            lineNumber: 2655,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 2633,
+                                    lineNumber: 2641,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                lineNumber: 2632,
+                                lineNumber: 2640,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                        lineNumber: 2429,
+                        lineNumber: 2437,
                         columnNumber: 11
                     }, this),
                     selectedRecord && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3023,7 +3026,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.tcmsp.moleculeName
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2933,
+                                                    lineNumber: 2941,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3037,20 +3040,20 @@ function TcmspCrawlerApp() {
                                                             children: selectedRecord.tcmsp.moleculeId
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 2938,
+                                                            lineNumber: 2946,
                                                             columnNumber: 21
                                                         }, this),
                                                         selectedRecord.tcmsp.molId ? ` · MOL_ID: ${selectedRecord.tcmsp.molId}` : ""
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2936,
+                                                    lineNumber: 2944,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2932,
+                                            lineNumber: 2940,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3065,7 +3068,7 @@ function TcmspCrawlerApp() {
                                                     children: isPipelineComplete(selectedRecord) ? "Pipeline Done" : "Run Tổng"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2945,
+                                                    lineNumber: 2953,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3081,7 +3084,7 @@ function TcmspCrawlerApp() {
                                                     })()
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2968,
+                                                    lineNumber: 2976,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3092,7 +3095,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.admet ? "Re-run ADMET" : "Run ADMET"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2985,
+                                                    lineNumber: 2993,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3103,7 +3106,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.swissTarget ? "Re-run STP" : "Run STP"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 2997,
+                                                    lineNumber: 3005,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3114,7 +3117,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.stringMapping ? "Re-run STRING" : "Run STRING"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3009,
+                                                    lineNumber: 3017,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3125,7 +3128,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.diseaseTargets ? "Re-run Disease" : "Run Disease"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3023,
+                                                    lineNumber: 3031,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3136,7 +3139,7 @@ function TcmspCrawlerApp() {
                                                     children: selectedRecord.pathwayAnalysis ? "Re-run Pharm" : "Run Pharm"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3037,
+                                                    lineNumber: 3045,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3146,19 +3149,19 @@ function TcmspCrawlerApp() {
                                                     children: "Close"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3050,
+                                                    lineNumber: 3058,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 2944,
+                                            lineNumber: 2952,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 2931,
+                                    lineNumber: 2939,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3172,7 +3175,7 @@ function TcmspCrawlerApp() {
                                                     children: "TCMSP 9.0.1 Properties"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3062,
+                                                    lineNumber: 3070,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dl", {
@@ -3183,7 +3186,7 @@ function TcmspCrawlerApp() {
                                                             children: "OB (%)"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3066,
+                                                            lineNumber: 3074,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3191,7 +3194,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(selectedRecord.tcmsp.ob)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3067,
+                                                            lineNumber: 3075,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3199,7 +3202,7 @@ function TcmspCrawlerApp() {
                                                             children: "DL"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3068,
+                                                            lineNumber: 3076,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3207,7 +3210,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(selectedRecord.tcmsp.dl)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3069,
+                                                            lineNumber: 3077,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3215,7 +3218,7 @@ function TcmspCrawlerApp() {
                                                             children: "MW"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3070,
+                                                            lineNumber: 3078,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3223,7 +3226,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(selectedRecord.tcmsp.mw)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3071,
+                                                            lineNumber: 3079,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3231,7 +3234,7 @@ function TcmspCrawlerApp() {
                                                             children: "AlogP"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3072,
+                                                            lineNumber: 3080,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3239,7 +3242,7 @@ function TcmspCrawlerApp() {
                                                             children: formatMetric(selectedRecord.tcmsp.alogp)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3073,
+                                                            lineNumber: 3081,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3247,7 +3250,7 @@ function TcmspCrawlerApp() {
                                                             children: "Hdon / Hacc"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3074,
+                                                            lineNumber: 3082,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3260,7 +3263,7 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3075,
+                                                            lineNumber: 3083,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3268,7 +3271,7 @@ function TcmspCrawlerApp() {
                                                             children: "Caco-2 / BBB"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3079,
+                                                            lineNumber: 3087,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3281,7 +3284,7 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3080,
+                                                            lineNumber: 3088,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3289,7 +3292,7 @@ function TcmspCrawlerApp() {
                                                             children: "TPSA / RBN / HL"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3084,
+                                                            lineNumber: 3092,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3305,7 +3308,7 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3085,
+                                                            lineNumber: 3093,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
@@ -3313,7 +3316,7 @@ function TcmspCrawlerApp() {
                                                             children: "CAS"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3090,
+                                                            lineNumber: 3098,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3321,19 +3324,19 @@ function TcmspCrawlerApp() {
                                                             children: selectedRecord.tcmsp.cas || "—"
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3091,
+                                                            lineNumber: 3099,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3065,
+                                                    lineNumber: 3073,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3061,
+                                            lineNumber: 3069,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3344,7 +3347,7 @@ function TcmspCrawlerApp() {
                                                     children: "PubChem PUG REST Verification"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3096,
+                                                    lineNumber: 3104,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dl", {
@@ -3357,7 +3360,7 @@ function TcmspCrawlerApp() {
                                                                     children: "CID & Query"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3101,
+                                                                    lineNumber: 3109,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3372,13 +3375,13 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3102,
+                                                                    lineNumber: 3110,
                                                                     columnNumber: 23
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3100,
+                                                            lineNumber: 3108,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3388,20 +3391,20 @@ function TcmspCrawlerApp() {
                                                                     children: "Validation"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3112,
+                                                                    lineNumber: 3120,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
                                                                     children: selectedRecord.pubchem.validationNotes
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3113,
+                                                                    lineNumber: 3121,
                                                                     columnNumber: 23
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3111,
+                                                            lineNumber: 3119,
                                                             columnNumber: 21
                                                         }, this),
                                                         selectedRecord.pubchem.candidateCids.length > 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3411,7 +3414,7 @@ function TcmspCrawlerApp() {
                                                                     children: "Candidate CIDs"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3117,
+                                                                    lineNumber: 3125,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3419,13 +3422,13 @@ function TcmspCrawlerApp() {
                                                                     children: selectedRecord.pubchem.candidateCids.join(", ")
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3118,
+                                                                    lineNumber: 3126,
                                                                     columnNumber: 25
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3116,
+                                                            lineNumber: 3124,
                                                             columnNumber: 23
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3435,7 +3438,7 @@ function TcmspCrawlerApp() {
                                                                     children: "Formula / PubChem MW"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3124,
+                                                                    lineNumber: 3132,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -3448,31 +3451,31 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3125,
+                                                                    lineNumber: 3133,
                                                                     columnNumber: 23
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3123,
+                                                            lineNumber: 3131,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3099,
+                                                    lineNumber: 3107,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3095,
+                                            lineNumber: 3103,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 3060,
+                                    lineNumber: 3068,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3485,36 +3488,12 @@ function TcmspCrawlerApp() {
                                                     children: "SMILES"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3136,
-                                                    columnNumber: 19
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "break-all font-mono text-[11px]",
-                                                    children: selectedRecord.pubchem.smiles || selectedRecord.tcmsp.smiles || "—"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3137,
-                                                    columnNumber: 19
-                                                }, this)
-                                            ]
-                                        }, void 0, true, {
-                                            fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3135,
-                                            columnNumber: 17
-                                        }, this),
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "text-slate-500",
-                                                    children: "ConnectivitySMILES"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                     lineNumber: 3144,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "break-all font-mono text-[11px]",
-                                                    children: selectedRecord.pubchem.connectivitySmiles || "—"
+                                                    children: selectedRecord.pubchem.smiles || selectedRecord.tcmsp.smiles || "—"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                     lineNumber: 3145,
@@ -3530,31 +3509,31 @@ function TcmspCrawlerApp() {
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "text-slate-500",
-                                                    children: "InChIKey"
+                                                    children: "ConnectivitySMILES"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3150,
+                                                    lineNumber: 3152,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "break-all font-mono text-[11px]",
-                                                    children: selectedRecord.pubchem.inchikey || selectedRecord.tcmsp.inchikey || "—"
+                                                    children: selectedRecord.pubchem.connectivitySmiles || "—"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3151,
+                                                    lineNumber: 3153,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3149,
+                                            lineNumber: 3151,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "text-slate-500",
-                                                    children: "InChI"
+                                                    children: "InChIKey"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                     lineNumber: 3158,
@@ -3562,7 +3541,7 @@ function TcmspCrawlerApp() {
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "break-all font-mono text-[11px]",
-                                                    children: selectedRecord.pubchem.inchi || "—"
+                                                    children: selectedRecord.pubchem.inchikey || selectedRecord.tcmsp.inchikey || "—"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                     lineNumber: 3159,
@@ -3578,19 +3557,15 @@ function TcmspCrawlerApp() {
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                     className: "text-slate-500",
-                                                    children: [
-                                                        "Synonyms (",
-                                                        selectedRecord.tcmsp.synonyms.length,
-                                                        ")"
-                                                    ]
-                                                }, void 0, true, {
+                                                    children: "InChI"
+                                                }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3164,
+                                                    lineNumber: 3166,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                    className: "text-[11px] text-slate-700 dark:text-slate-300",
-                                                    children: selectedRecord.tcmsp.synonyms.length > 0 ? selectedRecord.tcmsp.synonyms.join(" | ") : "—"
+                                                    className: "break-all font-mono text-[11px]",
+                                                    children: selectedRecord.pubchem.inchi || "—"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                     lineNumber: 3167,
@@ -3599,7 +3574,35 @@ function TcmspCrawlerApp() {
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3163,
+                                            lineNumber: 3165,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-slate-500",
+                                                    children: [
+                                                        "Synonyms (",
+                                                        selectedRecord.tcmsp.synonyms.length,
+                                                        ")"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                    lineNumber: 3172,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-[11px] text-slate-700 dark:text-slate-300",
+                                                    children: selectedRecord.tcmsp.synonyms.length > 0 ? selectedRecord.tcmsp.synonyms.join(" | ") : "—"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                    lineNumber: 3175,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                            lineNumber: 3171,
                                             columnNumber: 17
                                         }, this),
                                         selectedRecord.metabolism && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3613,7 +3616,7 @@ function TcmspCrawlerApp() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3175,
+                                                    lineNumber: 3183,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3633,14 +3636,14 @@ function TcmspCrawlerApp() {
                                                                         children: mode
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3188,
+                                                                        lineNumber: 3196,
                                                                         columnNumber: 29
                                                                     }, this),
                                                                     smiles.join("\n")
                                                                 ]
                                                             }, mode, true, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 3187,
+                                                                lineNumber: 3195,
                                                                 columnNumber: 27
                                                             }, this);
                                                         }),
@@ -3649,19 +3652,19 @@ function TcmspCrawlerApp() {
                                                             children: selectedRecord.metabolism.errors.map((err)=>`${err.mode}: ${err.message}`).join("\n")
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3196,
+                                                            lineNumber: 3204,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3179,
+                                                    lineNumber: 3187,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3174,
+                                            lineNumber: 3182,
                                             columnNumber: 19
                                         }, this),
                                         selectedRecord.admet && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3676,7 +3679,7 @@ function TcmspCrawlerApp() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3207,
+                                                    lineNumber: 3215,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3694,7 +3697,7 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3217,
+                                                                    lineNumber: 3225,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3702,7 +3705,7 @@ function TcmspCrawlerApp() {
                                                                     children: molecule.smiles
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3223,
+                                                                    lineNumber: 3231,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 molecule.error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3710,7 +3713,7 @@ function TcmspCrawlerApp() {
                                                                     children: molecule.error
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3227,
+                                                                    lineNumber: 3235,
                                                                     columnNumber: 29
                                                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                     className: "mt-2 overflow-x-auto",
@@ -3726,7 +3729,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "Field"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3235,
+                                                                                            lineNumber: 3243,
                                                                                             columnNumber: 37
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3734,25 +3737,25 @@ function TcmspCrawlerApp() {
                                                                                             children: "Value"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3236,
+                                                                                            lineNumber: 3244,
                                                                                             columnNumber: 37
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                                                                             children: "Decision"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3237,
+                                                                                            lineNumber: 3245,
                                                                                             columnNumber: 37
                                                                                         }, this)
                                                                                     ]
                                                                                 }, void 0, true, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3234,
+                                                                                    lineNumber: 3242,
                                                                                     columnNumber: 35
                                                                                 }, this)
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3233,
+                                                                                lineNumber: 3241,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -3766,7 +3769,7 @@ function TcmspCrawlerApp() {
                                                                                                     children: field.id
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3245,
+                                                                                                    lineNumber: 3253,
                                                                                                     columnNumber: 41
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3774,7 +3777,7 @@ function TcmspCrawlerApp() {
                                                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetValue"])(endpoint?.value ?? null) || "—"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3248,
+                                                                                                    lineNumber: 3256,
                                                                                                     columnNumber: 41
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3782,13 +3785,13 @@ function TcmspCrawlerApp() {
                                                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetDecision"])(endpoint?.decision ?? null) || "—"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3253,
+                                                                                                    lineNumber: 3261,
                                                                                                     columnNumber: 41
                                                                                                 }, this)
                                                                                             ]
                                                                                         }, field.id, true, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3244,
+                                                                                            lineNumber: 3252,
                                                                                             columnNumber: 39
                                                                                         }, this);
                                                                                     }),
@@ -3799,7 +3802,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: "CYPinh"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3262,
+                                                                                                lineNumber: 3270,
                                                                                                 columnNumber: 37
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3808,13 +3811,13 @@ function TcmspCrawlerApp() {
                                                                                                 children: molecule.cypInhibitors.length > 0 ? molecule.cypInhibitors.map((item)=>`${item.name}=${(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetValue"])(item.value)}(${(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetDecision"])(item.decision) || "-"})`).join("; ") : "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3263,
+                                                                                                lineNumber: 3271,
                                                                                                 columnNumber: 37
                                                                                             }, this)
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3261,
+                                                                                        lineNumber: 3269,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
@@ -3824,7 +3827,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: "CYPsub"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3275,
+                                                                                                lineNumber: 3283,
                                                                                                 columnNumber: 37
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -3833,47 +3836,47 @@ function TcmspCrawlerApp() {
                                                                                                 children: molecule.cypSubstrates.length > 0 ? molecule.cypSubstrates.map((item)=>`${item.name}=${(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetValue"])(item.value)}(${(0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$admetlab$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatAdmetDecision"])(item.decision) || "-"})`).join("; ") : "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3276,
+                                                                                                lineNumber: 3284,
                                                                                                 columnNumber: 37
                                                                                             }, this)
                                                                                         ]
                                                                                     }, void 0, true, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3274,
+                                                                                        lineNumber: 3282,
                                                                                         columnNumber: 35
                                                                                     }, this)
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3240,
+                                                                                lineNumber: 3248,
                                                                                 columnNumber: 33
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3232,
+                                                                        lineNumber: 3240,
                                                                         columnNumber: 31
                                                                     }, this)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3231,
+                                                                    lineNumber: 3239,
                                                                     columnNumber: 29
                                                                 }, this)
                                                             ]
                                                         }, `${molecule.role}-${molecule.smiles}-${idx}`, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3213,
+                                                            lineNumber: 3221,
                                                             columnNumber: 25
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3211,
+                                                    lineNumber: 3219,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3206,
+                                            lineNumber: 3214,
                                             columnNumber: 19
                                         }, this),
                                         selectedRecord.swissTarget && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3890,7 +3893,7 @@ function TcmspCrawlerApp() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3298,
+                                                    lineNumber: 3306,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3909,7 +3912,7 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3310,
+                                                                    lineNumber: 3318,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3917,7 +3920,7 @@ function TcmspCrawlerApp() {
                                                                     children: molecule.smiles
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3319,
+                                                                    lineNumber: 3327,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 molecule.error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3925,14 +3928,14 @@ function TcmspCrawlerApp() {
                                                                     children: molecule.error
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3323,
+                                                                    lineNumber: 3331,
                                                                     columnNumber: 31
                                                                 }, this) : molecule.targets.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                     className: "mt-1 font-sans text-slate-500",
                                                                     children: "No targets returned"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3327,
+                                                                    lineNumber: 3335,
                                                                     columnNumber: 31
                                                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                                                     className: "mt-2 overflow-x-auto",
@@ -3948,7 +3951,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "Target"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3335,
+                                                                                            lineNumber: 3343,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3956,7 +3959,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "Common name"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3336,
+                                                                                            lineNumber: 3344,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3964,7 +3967,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "Uniprot ID"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3337,
+                                                                                            lineNumber: 3345,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3972,7 +3975,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "ChEMBL ID"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3338,
+                                                                                            lineNumber: 3346,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3980,7 +3983,7 @@ function TcmspCrawlerApp() {
                                                                                             children: "Target Class"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3339,
+                                                                                            lineNumber: 3347,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -3988,25 +3991,25 @@ function TcmspCrawlerApp() {
                                                                                             children: "Probability"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3340,
+                                                                                            lineNumber: 3348,
                                                                                             columnNumber: 39
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                                                                             children: "Known actives (3D/2D)"
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3341,
+                                                                                            lineNumber: 3349,
                                                                                             columnNumber: 39
                                                                                         }, this)
                                                                                     ]
                                                                                 }, void 0, true, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3334,
+                                                                                    lineNumber: 3342,
                                                                                     columnNumber: 37
                                                                                 }, this)
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3333,
+                                                                                lineNumber: 3341,
                                                                                 columnNumber: 35
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -4017,7 +4020,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.proteinName || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3347,
+                                                                                                lineNumber: 3355,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4025,7 +4028,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.geneName || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3350,
+                                                                                                lineNumber: 3358,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4033,7 +4036,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.uniprotId || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3353,
+                                                                                                lineNumber: 3361,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4041,7 +4044,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.chemblId || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3356,
+                                                                                                lineNumber: 3364,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4049,7 +4052,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.targetClass || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3359,
+                                                                                                lineNumber: 3367,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4057,7 +4060,7 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.probability.toFixed(3)
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3362,
+                                                                                                lineNumber: 3370,
                                                                                                 columnNumber: 41
                                                                                             }, this),
                                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4065,46 +4068,46 @@ function TcmspCrawlerApp() {
                                                                                                 children: hit.knownActives || "—"
                                                                                             }, void 0, false, {
                                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                lineNumber: 3365,
+                                                                                                lineNumber: 3373,
                                                                                                 columnNumber: 41
                                                                                             }, this)
                                                                                         ]
                                                                                     }, `${hit.uniprotId}-${hitIdx}`, true, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3346,
+                                                                                        lineNumber: 3354,
                                                                                         columnNumber: 39
                                                                                     }, this))
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3344,
+                                                                                lineNumber: 3352,
                                                                                 columnNumber: 35
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3332,
+                                                                        lineNumber: 3340,
                                                                         columnNumber: 33
                                                                     }, this)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3331,
+                                                                    lineNumber: 3339,
                                                                     columnNumber: 31
                                                                 }, this)
                                                             ]
                                                         }, `stp-${molecule.role}-${molecule.smiles}-${idx}`, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3306,
+                                                            lineNumber: 3314,
                                                             columnNumber: 27
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3303,
+                                                    lineNumber: 3311,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3297,
+                                            lineNumber: 3305,
                                             columnNumber: 19
                                         }, this),
                                         selectedRecord.stringMapping && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4118,7 +4121,7 @@ function TcmspCrawlerApp() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3382,
+                                                    lineNumber: 3390,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4135,7 +4138,7 @@ function TcmspCrawlerApp() {
                                                                             children: "UniProt ID"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3391,
+                                                                            lineNumber: 3399,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -4143,7 +4146,7 @@ function TcmspCrawlerApp() {
                                                                             children: "preferredName"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3392,
+                                                                            lineNumber: 3400,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -4151,25 +4154,25 @@ function TcmspCrawlerApp() {
                                                                             children: "STRING ID"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3393,
+                                                                            lineNumber: 3401,
                                                                             columnNumber: 29
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                                                             children: "Annotation / Error"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3394,
+                                                                            lineNumber: 3402,
                                                                             columnNumber: 29
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3390,
+                                                                    lineNumber: 3398,
                                                                     columnNumber: 27
                                                                 }, this)
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 3389,
+                                                                lineNumber: 3397,
                                                                 columnNumber: 25
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -4180,7 +4183,7 @@ function TcmspCrawlerApp() {
                                                                                 children: hit.uniprotId
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3401,
+                                                                                lineNumber: 3409,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4188,7 +4191,7 @@ function TcmspCrawlerApp() {
                                                                                 children: hit.preferredName || "—"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3404,
+                                                                                lineNumber: 3412,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4196,7 +4199,7 @@ function TcmspCrawlerApp() {
                                                                                 children: hit.stringId || "—"
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3407,
+                                                                                lineNumber: 3415,
                                                                                 columnNumber: 33
                                                                             }, this),
                                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4204,35 +4207,35 @@ function TcmspCrawlerApp() {
                                                                                 children: hit.error || (hit.annotation ? `${hit.annotation.slice(0, 120)}${hit.annotation.length > 120 ? "…" : ""}` : "—")
                                                                             }, void 0, false, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3410,
+                                                                                lineNumber: 3418,
                                                                                 columnNumber: 33
                                                                             }, this)
                                                                         ]
                                                                     }, `string-${hit.uniprotId}-${idx}`, true, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3400,
+                                                                        lineNumber: 3408,
                                                                         columnNumber: 31
                                                                     }, this))
                                                             }, void 0, false, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 3397,
+                                                                lineNumber: 3405,
                                                                 columnNumber: 25
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                        lineNumber: 3388,
+                                                        lineNumber: 3396,
                                                         columnNumber: 23
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3387,
+                                                    lineNumber: 3395,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3381,
+                                            lineNumber: 3389,
                                             columnNumber: 19
                                         }, this),
                                         selectedRecord.diseaseTargets && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4246,7 +4249,7 @@ function TcmspCrawlerApp() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3430,
+                                                    lineNumber: 3438,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4263,7 +4266,7 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3442,
+                                                                    lineNumber: 3450,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 hit.error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4271,7 +4274,7 @@ function TcmspCrawlerApp() {
                                                                     children: hit.error
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3452,
+                                                                    lineNumber: 3460,
                                                                     columnNumber: 31
                                                                 }, this) : null,
                                                                 hit.openTargets ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4286,7 +4289,7 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3457,
+                                                                    lineNumber: 3465,
                                                                     columnNumber: 31
                                                                 }, this) : null,
                                                                 hit.ttd.length > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4298,24 +4301,24 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3470,
+                                                                    lineNumber: 3478,
                                                                     columnNumber: 31
                                                                 }, this) : null
                                                             ]
                                                         }, `disease-${hit.uniprotId}-${idx}`, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3438,
+                                                            lineNumber: 3446,
                                                             columnNumber: 27
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3435,
+                                                    lineNumber: 3443,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3429,
+                                            lineNumber: 3437,
                                             columnNumber: 19
                                         }, this),
                                         selectedRecord.pathwayAnalysis && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4340,7 +4343,7 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3504,
+                                                            lineNumber: 3512,
                                                             columnNumber: 23
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4357,7 +4360,7 @@ function TcmspCrawlerApp() {
                                                                                     children: "UniProt"
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3523,
+                                                                                    lineNumber: 3531,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -4365,7 +4368,7 @@ function TcmspCrawlerApp() {
                                                                                     children: "preferredName"
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3524,
+                                                                                    lineNumber: 3532,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -4373,25 +4376,25 @@ function TcmspCrawlerApp() {
                                                                                     children: "STP p"
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3525,
+                                                                                    lineNumber: 3533,
                                                                                     columnNumber: 31
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                                                                     children: "Diseases"
                                                                                 }, void 0, false, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3526,
+                                                                                    lineNumber: 3534,
                                                                                     columnNumber: 31
                                                                                 }, this)
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3522,
+                                                                            lineNumber: 3530,
                                                                             columnNumber: 29
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3521,
+                                                                        lineNumber: 3529,
                                                                         columnNumber: 27
                                                                     }, this),
                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -4402,7 +4405,7 @@ function TcmspCrawlerApp() {
                                                                                         children: p.uniprotId
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3534,
+                                                                                        lineNumber: 3542,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4410,7 +4413,7 @@ function TcmspCrawlerApp() {
                                                                                         children: p.preferredName || "—"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3537,
+                                                                                        lineNumber: 3545,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4418,7 +4421,7 @@ function TcmspCrawlerApp() {
                                                                                         children: p.maxStpProbability?.toFixed(3) ?? "—"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3540,
+                                                                                        lineNumber: 3548,
                                                                                         columnNumber: 35
                                                                                     }, this),
                                                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -4426,35 +4429,35 @@ function TcmspCrawlerApp() {
                                                                                         children: p.diseaseNames.slice(0, 3).join("; ") || "—"
                                                                                     }, void 0, false, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3543,
+                                                                                        lineNumber: 3551,
                                                                                         columnNumber: 35
                                                                                     }, this)
                                                                                 ]
                                                                             }, `shared-${p.uniprotId}`, true, {
                                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                lineNumber: 3533,
+                                                                                lineNumber: 3541,
                                                                                 columnNumber: 33
                                                                             }, this))
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                        lineNumber: 3529,
+                                                                        lineNumber: 3537,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                lineNumber: 3520,
+                                                                lineNumber: 3528,
                                                                 columnNumber: 25
                                                             }, this)
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3519,
+                                                            lineNumber: 3527,
                                                             columnNumber: 23
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3503,
+                                                    lineNumber: 3511,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4471,7 +4474,7 @@ function TcmspCrawlerApp() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3555,
+                                                            lineNumber: 3563,
                                                             columnNumber: 23
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4489,7 +4492,7 @@ function TcmspCrawlerApp() {
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3571,
+                                                                            lineNumber: 3579,
                                                                             columnNumber: 31
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4509,31 +4512,31 @@ function TcmspCrawlerApp() {
                                                                                         ]
                                                                                     }, `${cat.category}-${t.term}`, true, {
                                                                                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                        lineNumber: 3576,
+                                                                                        lineNumber: 3584,
                                                                                         columnNumber: 35
                                                                                     }, this)),
                                                                                 cat.termCount === 0 ? "No significant terms" : null
                                                                             ]
                                                                         }, void 0, true, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3574,
+                                                                            lineNumber: 3582,
                                                                             columnNumber: 31
                                                                         }, this)
                                                                     ]
                                                                 }, cat.category, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3567,
+                                                                    lineNumber: 3575,
                                                                     columnNumber: 29
                                                                 }, this))
                                                         }, void 0, false, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3564,
+                                                            lineNumber: 3572,
                                                             columnNumber: 23
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3554,
+                                                    lineNumber: 3562,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4558,7 +4561,7 @@ function TcmspCrawlerApp() {
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3605,
+                                                                    lineNumber: 3613,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4566,7 +4569,7 @@ function TcmspCrawlerApp() {
                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["summarizePharmacologyEffects"])(pharmacology)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3609,
+                                                                    lineNumber: 3617,
                                                                     columnNumber: 29
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4582,7 +4585,7 @@ function TcmspCrawlerApp() {
                                                                                             children: effect.effectGroup
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3619,
+                                                                                            lineNumber: 3627,
                                                                                             columnNumber: 37
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -4590,13 +4593,13 @@ function TcmspCrawlerApp() {
                                                                                             children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyMetricsLine"])(effect)
                                                                                         }, void 0, false, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3622,
+                                                                                            lineNumber: 3630,
                                                                                             columnNumber: 37
                                                                                         }, this)
                                                                                     ]
                                                                                 }, void 0, true, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3618,
+                                                                                    lineNumber: 3626,
                                                                                     columnNumber: 35
                                                                                 }, this),
                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dl", {
@@ -4609,7 +4612,7 @@ function TcmspCrawlerApp() {
                                                                                                     children: "Compound"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3629,
+                                                                                                    lineNumber: 3637,
                                                                                                     columnNumber: 39
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -4617,13 +4620,13 @@ function TcmspCrawlerApp() {
                                                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyCompoundLine"])(effect, selectedRecord.tcmsp.moleculeName)
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3632,
+                                                                                                    lineNumber: 3640,
                                                                                                     columnNumber: 39
                                                                                                 }, this)
                                                                                             ]
                                                                                         }, void 0, true, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3628,
+                                                                                            lineNumber: 3636,
                                                                                             columnNumber: 37
                                                                                         }, this),
                                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -4633,36 +4636,12 @@ function TcmspCrawlerApp() {
                                                                                                     children: "Predicted target proteins"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3640,
+                                                                                                    lineNumber: 3648,
                                                                                                     columnNumber: 39
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
                                                                                                     className: "mt-0.5 font-mono text-[11px] text-slate-800 dark:text-slate-200",
                                                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyTargetLine"])(effect)
-                                                                                                }, void 0, false, {
-                                                                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3643,
-                                                                                                    columnNumber: 39
-                                                                                                }, this)
-                                                                                            ]
-                                                                                        }, void 0, true, {
-                                                                                            fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3639,
-                                                                                            columnNumber: 37
-                                                                                        }, this),
-                                                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                                            children: [
-                                                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
-                                                                                                    className: "text-[10px] font-semibold uppercase tracking-wide text-slate-500",
-                                                                                                    children: "Pathway / Biological Process"
-                                                                                                }, void 0, false, {
-                                                                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3648,
-                                                                                                    columnNumber: 39
-                                                                                                }, this),
-                                                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
-                                                                                                    className: "mt-0.5 text-slate-800 dark:text-slate-200",
-                                                                                                    children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyPathwayLine"])(effect)
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                                                                     lineNumber: 3651,
@@ -4678,15 +4657,15 @@ function TcmspCrawlerApp() {
                                                                                             children: [
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
                                                                                                     className: "text-[10px] font-semibold uppercase tracking-wide text-slate-500",
-                                                                                                    children: "Enrichment term"
+                                                                                                    children: "Pathway / Biological Process"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                                                                     lineNumber: 3656,
                                                                                                     columnNumber: 39
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
-                                                                                                    className: "mt-0.5 text-base font-semibold text-slate-900 dark:text-slate-50",
-                                                                                                    children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyHypothesisLine"])(effect)
+                                                                                                    className: "mt-0.5 text-slate-800 dark:text-slate-200",
+                                                                                                    children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyPathwayLine"])(effect)
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
                                                                                                     lineNumber: 3659,
@@ -4702,10 +4681,34 @@ function TcmspCrawlerApp() {
                                                                                             children: [
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
                                                                                                     className: "text-[10px] font-semibold uppercase tracking-wide text-slate-500",
+                                                                                                    children: "Enrichment term"
+                                                                                                }, void 0, false, {
+                                                                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                                                                    lineNumber: 3664,
+                                                                                                    columnNumber: 39
+                                                                                                }, this),
+                                                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
+                                                                                                    className: "mt-0.5 text-base font-semibold text-slate-900 dark:text-slate-50",
+                                                                                                    children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyHypothesisLine"])(effect)
+                                                                                                }, void 0, false, {
+                                                                                                    fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                                                                    lineNumber: 3667,
+                                                                                                    columnNumber: 39
+                                                                                                }, this)
+                                                                                            ]
+                                                                                        }, void 0, true, {
+                                                                                            fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
+                                                                                            lineNumber: 3663,
+                                                                                            columnNumber: 37
+                                                                                        }, this),
+                                                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                                            children: [
+                                                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dt", {
+                                                                                                    className: "text-[10px] font-semibold uppercase tracking-wide text-slate-500",
                                                                                                     children: "STRING metrics"
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3666,
+                                                                                                    lineNumber: 3674,
                                                                                                     columnNumber: 39
                                                                                                 }, this),
                                                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("dd", {
@@ -4713,77 +4716,77 @@ function TcmspCrawlerApp() {
                                                                                                     children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$integrations$2f$pharmacology$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["formatPharmacologyMetricsLine"])(effect)
                                                                                                 }, void 0, false, {
                                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                                    lineNumber: 3669,
+                                                                                                    lineNumber: 3677,
                                                                                                     columnNumber: 39
                                                                                                 }, this)
                                                                                             ]
                                                                                         }, void 0, true, {
                                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                            lineNumber: 3665,
+                                                                                            lineNumber: 3673,
                                                                                             columnNumber: 37
                                                                                         }, this)
                                                                                     ]
                                                                                 }, void 0, true, {
                                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                                    lineNumber: 3627,
+                                                                                    lineNumber: 3635,
                                                                                     columnNumber: 35
                                                                                 }, this)
                                                                             ]
                                                                         }, `pharm-card-${idx}-${effect.termId || effect.effectName}`, true, {
                                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                            lineNumber: 3614,
+                                                                            lineNumber: 3622,
                                                                             columnNumber: 33
                                                                         }, this))
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                                    lineNumber: 3612,
+                                                                    lineNumber: 3620,
                                                                     columnNumber: 29
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                            lineNumber: 3604,
+                                                            lineNumber: 3612,
                                                             columnNumber: 27
                                                         }, this);
                                                     })()
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                                    lineNumber: 3590,
+                                                    lineNumber: 3598,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                            lineNumber: 3502,
+                                            lineNumber: 3510,
                                             columnNumber: 19
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                                    lineNumber: 3134,
+                                    lineNumber: 3142,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                            lineNumber: 2927,
+                            lineNumber: 2935,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                        lineNumber: 2923,
+                        lineNumber: 2931,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-                lineNumber: 2150,
+                lineNumber: 2158,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/components/TcmspCrawlerApp.tsx",
-        lineNumber: 2127,
+        lineNumber: 2135,
         columnNumber: 5
     }, this);
 }

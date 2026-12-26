@@ -377,8 +377,8 @@ async function fetchUserProfile(
 /**
  * Authenticates against the new TCMSP 9.0.1 platform (/api/tcmsp-ums/...).
  * Supports:
- * 1) Direct Bearer Access Token (+ optional session cookies)
- * 2) Username & Password with RSA-OAEP (SHA-256) password encryption
+ * 1) Username & Password with RSA-OAEP (SHA-256) password encryption
+ * 2) Direct Bearer Access Token (+ optional session cookies)
  * 3) Unauthenticated session (if neither credentials nor token are provided)
  */
 export async function authenticate(
@@ -389,24 +389,6 @@ export async function authenticate(
   const rawToken = config.accessToken
     ?.replace(/^Bearer\s+/i, "")
     .trim();
-
-  if (rawToken) {
-    const session: TcmspSession = {
-      baseUrl,
-      authMode: "token",
-      accessToken: rawToken,
-      refreshToken: config.refreshToken?.trim() || undefined,
-      sessionCookies: config.sessionCookies?.trim() || undefined,
-      deviceId,
-      authenticatedAt: new Date().toISOString(),
-    };
-
-    const profileResult = await fetchUserProfile(session);
-    session.user = profileResult.user;
-    session.sessionCookies = profileResult.cookies;
-    return session;
-  }
-
   const username = config.username?.trim();
   const password = config.password;
 
@@ -494,6 +476,23 @@ export async function authenticate(
     return session;
   }
 
+  if (rawToken) {
+    const session: TcmspSession = {
+      baseUrl,
+      authMode: "token",
+      accessToken: rawToken,
+      refreshToken: config.refreshToken?.trim() || undefined,
+      sessionCookies: config.sessionCookies?.trim() || undefined,
+      deviceId,
+      authenticatedAt: new Date().toISOString(),
+    };
+
+    const profileResult = await fetchUserProfile(session);
+    session.user = profileResult.user;
+    session.sessionCookies = profileResult.cookies;
+    return session;
+  }
+
   return {
     baseUrl,
     authMode: "none",
@@ -546,11 +545,12 @@ export async function testConnection(
         requiresAuth: apiErr.code === "AUTH_REQUIRED",
         requiresSubscription: apiErr.code === "PERMISSION_DENIED",
         baseUrl,
-        authMode: input.accessToken
-          ? "token"
-          : input.username
+        authMode:
+          input.username && input.password
             ? "credentials"
-            : "none",
+            : input.accessToken
+              ? "token"
+              : "none",
         statusCode: apiErr.statusCode,
         message: apiErr.message,
         user: null,

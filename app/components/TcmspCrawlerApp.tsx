@@ -72,15 +72,15 @@ function isPipelineComplete(row: EnrichedHerbIngredient): boolean {
   );
 }
 
-/** Default TCMSP Bearer JWT for local use (expires; paste a fresh token when needed). */
-const DEFAULT_TCMSP_ACCESS_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0Y21zcC11bXMiLCJzdWIiOiI1YTFkYjMyNC0yMzVhLTQwM2UtODNlMC0yYjQ4MjQ0ZDgyMTEiLCJ1aWQiOiI2Yjk3MzhhNy0zYWRhLTRlNzAtOTI2MS0xNTNmODAyY2RiZmMiLCJqdGkiOiJhYWQyODdlZWYzZDEyZjBlOGVkZjMwZWE1YzAwODQ1NCIsImlhdCI6MTc5NzA2MzgxMywiZXhwIjoxNzk3NjY4NjEzLCJyb2xlcyI6WyJ0Y21zcC11c2VyIl0sImNsaWVudF90eXBlIjoid2ViLWZyb250ZW5kIn0.2AvXyHy5nKeCFFkK6HItfTSydYRuOR9nWbiDDa0ZVxI";
+/** Default TCMSP username/password for local use. */
+const DEFAULT_TCMSP_USERNAME = "HerbalResearch2026";
+const DEFAULT_TCMSP_PASSWORD = "Panh1984";
 
 export default function TcmspCrawlerApp() {
   const [baseUrl, setBaseUrl] = useState("https://next.tcmsp-e.com");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [accessToken, setAccessToken] = useState(DEFAULT_TCMSP_ACCESS_TOKEN);
+  const [username, setUsername] = useState(DEFAULT_TCMSP_USERNAME);
+  const [password, setPassword] = useState(DEFAULT_TCMSP_PASSWORD);
+  const [accessToken, setAccessToken] = useState("");
 
   const [session, setSession] = useState<SanitizedSessionView>({
     hasSession: false,
@@ -186,7 +186,11 @@ export default function TcmspCrawlerApp() {
           baseUrl,
           username: username.trim() || undefined,
           password: password || undefined,
-          accessToken: accessToken.trim() || undefined,
+          // Prefer username/password when both are filled.
+          accessToken:
+            username.trim() && password
+              ? undefined
+              : accessToken.trim() || undefined,
         }),
       });
 
@@ -207,9 +211,10 @@ export default function TcmspCrawlerApp() {
       if (data.testResult) {
         setTestResult(data.testResult);
       }
-      // Clear password; restore default JWT for the next reconnect.
-      setPassword("");
-      setAccessToken(DEFAULT_TCMSP_ACCESS_TOKEN);
+      // Restore default credentials for the next reconnect.
+      setUsername(DEFAULT_TCMSP_USERNAME);
+      setPassword(DEFAULT_TCMSP_PASSWORD);
+      setAccessToken("");
     } catch {
       setAuthError("Network error while connecting to server.");
     } finally {
@@ -228,7 +233,10 @@ export default function TcmspCrawlerApp() {
           baseUrl,
           username: username.trim() || undefined,
           password: password || undefined,
-          accessToken: accessToken.trim() || undefined,
+          accessToken:
+            username.trim() && password
+              ? undefined
+              : accessToken.trim() || undefined,
           useStoredSession: true,
         }),
       });
@@ -2186,7 +2194,7 @@ export default function TcmspCrawlerApp() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Username (if required)
+                    Username
                   </label>
                   <input
                     type="text"
@@ -2199,7 +2207,7 @@ export default function TcmspCrawlerApp() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Password (if required)
+                    Password
                   </label>
                   <input
                     type="password"
